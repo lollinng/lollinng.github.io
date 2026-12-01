@@ -34,6 +34,19 @@
         <section>
             <h2>Projects</h2>
 
+            <article class="project">
+                <h3><a href="https://roomio-demo.pages.dev">Roomio</a> <span class="meta">2026 · solo</span></h3>
+                <p>A browser-based 3D home designer that turns floor plans into furnished homes you can walk through. I designed and built all of it.</p>
+                <ul>
+                    <li>114 parametric furniture pieces with a custom collision and snapping solver; first-person walkthrough, path-traced stills and MP4 flythrough export.</li>
+                    <li>Plan-to-3D pipeline: coding agents build each multi-storey home from a CAD plan in stages, with door and doorway rules enforced by tests on every home.</li>
+                    <li>An LLM floor-plan reader (proof of concept) accepts a wall opening only when the model and a computer-vision scan agree; everything else goes to a human review queue.</li>
+                    <li>Cut the tour's load time from about 20 s to about 8 s: shaders compiled once, procedural textures on Web Workers, the home shown before its textures finish.</li>
+                </ul>
+                <p class="stack">React · TypeScript · Three.js · React Three Fiber · Express · PostgreSQL · Cloudflare Pages</p>
+                <p class="project-links"><a href="https://roomio-demo.pages.dev">live demo with four furnished homes</a></p>
+            </article>
+
             <article class="project" id="dealguard">
                 <h3><a href="https://dealguard-254570106808.asia-southeast1.run.app">DealGuard</a> <span class="meta">2026 · solo</span></h3>
                 <p>A scam check for buyer–seller chats on Singapore's second-hand marketplaces. It names the scam pattern the Singapore Police describe, quotes the words that give it away, and decides whether to warn the user, hold the chat for a person or let the deal go on. I designed and built all of it.</p>
@@ -58,19 +71,6 @@
                 </ul>
                 <p class="stack">Python · FastAPI · PostgreSQL · server-sent events · vanilla JS widget · GCP Cloud Run</p>
                 <p class="project-links"><a href="#assistant" data-salesbot-open>try it here</a> · <a href="https://salesbot-254570106808.asia-south1.run.app/demo/">estate agency demo</a> · <a href="https://salesbot-254570106808.asia-south1.run.app/demo/coaching.html">coaching institute demo</a> (both businesses are fictional)</p>
-            </article>
-
-            <article class="project">
-                <h3><a href="https://roomio-demo.pages.dev">Roomio</a> <span class="meta">2026 · solo</span></h3>
-                <p>A browser-based 3D home designer that turns floor plans into furnished homes you can walk through. I designed and built all of it.</p>
-                <ul>
-                    <li>114 parametric furniture pieces with a custom collision and snapping solver; first-person walkthrough, path-traced stills and MP4 flythrough export.</li>
-                    <li>Plan-to-3D pipeline: coding agents build each multi-storey home from a CAD plan in stages, with door and doorway rules enforced by tests on every home.</li>
-                    <li>An LLM floor-plan reader (proof of concept) accepts a wall opening only when the model and a computer-vision scan agree; everything else goes to a human review queue.</li>
-                    <li>Cut the tour's load time from about 20 s to about 8 s: shaders compiled once, procedural textures on Web Workers, the home shown before its textures finish.</li>
-                </ul>
-                <p class="stack">React · TypeScript · Three.js · React Three Fiber · Express · PostgreSQL · Cloudflare Pages</p>
-                <p class="project-links"><a href="https://roomio-demo.pages.dev">live demo with four furnished homes</a></p>
             </article>
 
             <article class="project">
