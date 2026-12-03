@@ -263,7 +263,7 @@ def main() -> None:
     out.write_text(json.dumps(encrypt(json.dumps(payload).encode(), pw)) + "\n")
     counts = ", ".join(f"{t} {w} {len(p)}" for t, w, p in sections(rows) if p)
     print(f"{len(rows)} applications, {span} ({counts}) -> {out}")
-    print(f"password {'set to' if fresh else 'unchanged'}: {pw}  (kept in {PASSWORD_FILE})")
+    print(f"password set to: {pw}" if fresh else "password unchanged", f"(kept in {PASSWORD_FILE})")
 
 
 if __name__ == "__main__":
