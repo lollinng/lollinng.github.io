@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Applied this week · Prathamesh Jadhav</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        main { max-width: 960px; }
+        [hidden] { display: none !important; }
+        .gate { margin: 1.5rem 0; display: grid; gap: 0.6rem; max-width: 320px; }
+        .gate label { font-size: 0.85rem; color: var(--muted); }
+        .gate input, .gate button, .get {
+            font: inherit; padding: 0.7rem 0.9rem; border-radius: 8px;
+            border: 1px solid var(--rule); background: var(--bg); color: var(--fg);
+        }
+        .gate button, .get { font-weight: 600; cursor: pointer; }
+        .gate input:focus-visible, .gate button:focus-visible, .get:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+        .get { display: inline-block; text-decoration: none; }
+        .get:hover { border-color: var(--link); text-decoration: none; }
+        .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1.25rem 0 0.5rem; }
+        .scroll { overflow-x: auto; margin: 0.25rem 0 1.5rem; }
+        h3 .meta { margin-left: 0.3rem; }
+        .none { color: var(--muted); margin: 0 0 1rem; }
+        table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 0.45rem 0.6rem 0.45rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+        th { color: var(--muted); font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
+        td.d { white-space: nowrap; color: var(--muted); }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Jobs I applied to this week</h1>
+            <p class="tag">For friends: every posting I sent an application to in the last 7 days, as an Excel sheet your agent can work through: full-time and freelance, each split into remote, India and abroad. Each row links to the posting's own form. Updated every day.</p>
+        </header>
+
+        <form id="gate" class="gate" autocomplete="on">
+            <input type="text" name="username" value="prathameshjadhav.in/applied" autocomplete="username" hidden>
+            <label for="pw">Password</label>
+            <input id="pw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+            <button type="submit">Unlock</button>
+            <p id="gate-msg" class="tag" role="status"></p>
+        </form>
+
+        <div id="content" hidden>
+            <p id="summary"></p>
+            <div class="actions">
+                <a id="xlsx" class="get" href="#" download>Download Excel (.xlsx)</a>
+                <a id="csv" href="#" download>or CSV</a>
+            </div>
+            <p id="updated" class="tag"></p>
+            <div id="sections"></div>
+        </div>
+
+        <footer>
+            <p><a href="/">back to prathameshjadhav.in</a></p>
+        </footer>
+    </main>
+    <script>
+        // The list is in week.enc, encrypted with the password (AES-256-GCM, key from PBKDF2-SHA256).
+        // Nothing readable is in this page or the repo. A device that unlocked once stays unlocked.
+        (function () {
+            var KEY = "applied-pw";
+            var gate = document.getElementById("gate");
+            var msg = document.getElementById("gate-msg");
+            var input = document.getElementById("pw");
+
+            if (!window.crypto || !crypto.subtle) {
+                if (location.protocol === "http:") location.protocol = "https:";
+                msg.textContent = "This page needs a secure (https) connection.";
+                return;
+            }
+
+            function bytes(b64) {
+                var s = atob(b64), out = new Uint8Array(s.length);
+                for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+                return out;
+            }
+
+            var box = fetch("week.enc", { cache: "no-store" }).then(function (r) {
+                if (!r.ok) throw new Error("The list is not published yet.");
+                return r.json();
+            });
+
+            async function open(pw) {
+                var enc = await box;
+                var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+                var key = await crypto.subtle.deriveKey(
+                    { name: "PBKDF2", hash: "SHA-256", salt: bytes(enc.salt), iterations: enc.iterations },
+                    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+                var plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(enc.iv) }, key, bytes(enc.data));
+                return JSON.parse(new TextDecoder().decode(plain));
+            }
+
+            function text(tag, value, cls) {
+                var el = document.createElement(tag);
+                el.textContent = value;
+                if (cls) el.className = cls;
+                return el;
+            }
+
+            function csv(rows) {
+                var cols = ["type", "where", "company", "role", "url", "location", "applied", "posted", "form", "found_via"];
+                var head = ["Type", "Where", "Company", "Role", "Apply link", "Location", "Applied on", "Posted", "Form", "Found via"];
+                function cell(v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+                return [head.join(",")].concat(rows.map(function (r) {
+                    return cols.map(function (c) { return cell(r[c]); }).join(",");
+                })).join("\r\n") + "\r\n";
+            }
+
+            function show(data) {
+                var n = data.rows.length;
+                var from = new Date(data.from + "T00:00"), to = new Date(data.to + "T00:00");
+                var fmt = { day: "numeric", month: "short" };
+                document.getElementById("summary").textContent = n + (n === 1 ? " job" : " jobs") + ", " +
+                    from.toLocaleDateString("en-GB", fmt) + " to " + to.toLocaleDateString("en-GB", fmt) + " " + to.getFullYear() + ".";
+                document.getElementById("updated").textContent = "Updated " + new Date(data.generated).toLocaleString("en-GB", {
+                    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ".";
+
+                var xlsx = new Blob([bytes(data.xlsx)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+                var a = document.getElementById("xlsx");
+                a.href = URL.createObjectURL(xlsx);
+                a.download = data.filename;
+                var c = document.getElementById("csv");
+                c.href = URL.createObjectURL(new Blob([csv(data.rows)], { type: "text/csv;charset=utf-8" }));
+                c.download = data.filename.replace(/\.xlsx$/, ".csv");
+
+                var root = document.getElementById("sections");
+                data.types.forEach(function (type) {
+                    var mine = data.rows.filter(function (r) { return r.type === type; });
+                    var sec = document.createElement("section");
+                    var h2 = text("h2", type + " · " + mine.length);
+                    sec.appendChild(h2);
+                    if (!mine.length) sec.appendChild(text("p", "None in these days.", "none"));
+                    data.where.forEach(function (place) {
+                        var part = mine.filter(function (r) { return r.where === place; });
+                        if (!part.length) return;
+                        var h3 = text("h3", place);
+                        h3.appendChild(text("span", String(part.length), "meta"));
+                        sec.appendChild(h3);
+                        var wrap = document.createElement("div"), table = document.createElement("table");
+                        wrap.className = "scroll";
+                        var head = document.createElement("tr");
+                        ["Company", "Role", "Location", "Applied", "Form"].forEach(function (c) { head.appendChild(text("th", c)); });
+                        var thead = document.createElement("thead"), body = document.createElement("tbody");
+                        thead.appendChild(head);
+                        part.forEach(function (r) {
+                            var tr = document.createElement("tr");
+                            tr.appendChild(text("td", r.company));
+                            var role = document.createElement("td"), link = text("a", r.role);
+                            link.href = r.url; link.rel = "noopener noreferrer"; link.target = "_blank";
+                            role.appendChild(link);
+                            tr.appendChild(role);
+                            tr.appendChild(text("td", r.location));
+                            tr.appendChild(text("td", r.applied, "d"));
+                            tr.appendChild(text("td", r.form, "d"));
+                            body.appendChild(tr);
+                        });
+                        table.appendChild(thead); table.appendChild(body);
+                        wrap.appendChild(table); sec.appendChild(wrap);
+                    });
+                    root.appendChild(sec);
+                });
+                gate.hidden = true;
+                document.getElementById("content").hidden = false;
+            }
+
+            var saved = null;
+            try { saved = localStorage.getItem(KEY); } catch (e) {}
+            if (saved) {
+                msg.textContent = "Unlocking…";
+                open(saved).then(show, function () {
+                    try { localStorage.removeItem(KEY); } catch (e) {}
+                    msg.textContent = "The password has changed. Enter the new one.";
+                });
+            } else {
+                box.catch(function (e) { msg.textContent = e.message; });
+            }
+
+            gate.addEventListener("submit", function (e) {
+                e.preventDefault();
+                var pw = input.value.trim();
+                msg.textContent = "Unlocking…";
+                open(pw).then(function (data) {
+                    try { localStorage.setItem(KEY, pw); } catch (e) {}
+                    show(data);
+                }, function (err) {
+                    msg.textContent = err && err.message === "The list is not published yet." ? err.message : "Wrong password.";
+                    input.select();
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
